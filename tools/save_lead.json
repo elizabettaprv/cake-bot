@@ -17,7 +17,7 @@
         "format": "date",
         "description": "Желаемая дата заказа в формате ISO 8601 ГГГГ-ММ-ДД (например, 2026-11-28); относительные даты («в эту субботу») переводи в точную дату по строке «Сегодня: …» из системного промпта"
       },
-      "consent": {
+      "confirmed": {
         "type": "boolean",
         "description": "true, только если клиент явно ответил «да» на предложение оформить заявку"
       },
@@ -35,6 +35,6 @@
         "description": "Желаемое время доставки, если клиент сам назвал"
       }
     },
-    "required": ["name", "order_description", "desired_date", "consent"]
+    "required": ["name", "order_description", "desired_date", "confirmed"]
   }
 }
