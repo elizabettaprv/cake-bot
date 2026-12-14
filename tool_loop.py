@@ -3,6 +3,7 @@
 import json
 import uuid
 import anthropic
+from leads import run_save_lead
 from dotenv import load_dotenv
 
 load_dotenv()                          # берёт ключ API из .env
@@ -17,15 +18,6 @@ system = "Ты консультант кондитерской. Сегодня: 
 # имитация вебхука WhatsApp: текст уходит модели, номер остаётся у кода
 message = "Здравствуйте, я Анна. Хочу шоколадный торт на день рождения в эту субботу. Да, оформите заявку."  # text.body
 contact = "+34600000000"                                                                                     # from  # НОВОЕ
-
-
-def run_save_lead(lead, contact):                            # НОВОЕ: контакт приходит от кода, не от модели
-    """Наш код выполняет инструмент. Пока просто дописывает лид строкой в файл."""
-    lead_id = str(uuid.uuid4())[:8]                          # короткий случайный номер заявки
-    record = {"lead_id": lead_id, "contact": contact, **lead}   # НОВОЕ: номер кладёт код
-    with open("leads.jsonl", "a", encoding="utf-8") as f:    # "a" — дописать в конец, не затирая
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
-    return {"status": "saved", "lead_id": lead_id}           # модели НЕ возвращаем номер
 
 
 messages = [{"role": "user", "content": message}]            # сообщение 1: Анна
