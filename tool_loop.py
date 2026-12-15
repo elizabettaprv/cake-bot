@@ -5,6 +5,8 @@ import uuid
 import anthropic
 from leads import run_save_lead
 from dotenv import load_dotenv
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 load_dotenv()                          # берёт ключ API из .env
 client = anthropic.Anthropic()
@@ -13,7 +15,8 @@ with open("tools/save_lead.json", encoding="utf-8") as f:
     save_lead = json.load(f)           # спецификация инструмента — «меню» для модели
 
 MODEL = "claude-haiku-5-5"
-system = "Ты консультант кондитерской. Сегодня: 2026-11-26, четверг. Часовой пояс: Europe/Madrid."
+today = datetime.now(ZoneInfo("Europe/Madrid")).strftime("%Y-%m-%d, %A")   # то же, что в scratch, в одну строку
+system = f"Ты консультант кондитерской. Сегодня: {today}. Часовой пояс: Europe/Madrid."
 
 # имитация вебхука WhatsApp: текст уходит модели, номер остаётся у кода
 message = "Здравствуйте, я Анна. Хочу шоколадный торт на день рождения в эту субботу. Да, оформите заявку."  # text.body
