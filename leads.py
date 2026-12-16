@@ -1,6 +1,7 @@
 import json
 import uuid
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 LEADS_FILE = "leads.jsonl"
 
@@ -39,7 +40,7 @@ def run_save_lead(lead, contact):
 
     record["lead_id"] = lead_id
     record["contact"] = contact                          # всегда из канала, не от модели
-    record["saved_at"] = datetime.now().isoformat(timespec="seconds")  # время версии
+    record["saved_at"] = datetime.now(ZoneInfo("Europe/Madrid")).isoformat(timespec="seconds")  # время версии по Мадриду 
 
     with open(LEADS_FILE, "a", encoding="utf-8") as f:   # "a" — только дописываем
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
