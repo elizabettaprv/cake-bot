@@ -71,3 +71,22 @@ if response.stop_reason == "tool_use":
 for block in response.content:
     if block.type == "text":
         print("ответ клиенту:", block.text)
+
+messages.append({"role": "assistant", "content": response.content})          # что бот ответил Анне
+messages.append({"role": "user", "content": "Ой, лучше на воскресенье"})     # что Анна написала потом
+
+print("\n=== тетрадка ===")
+for m in messages:
+    print(m["role"])                                                         # только кто говорил
+
+response = client.messages.create(                       # третий вызов: модель читает все 5 записей
+    model=MODEL, max_tokens=500, system=system,
+    tools=[save_lead], messages=messages,
+)
+print("вызов 3, stop_reason:", response.stop_reason)
+for block in response.content:
+    if block.type == "tool_use":                         # модель просит вызвать инструмент
+        print("модель просит:", block.input)
+        print("результат кода:", run_save_lead(block.input, contact))     # НОВАЯ: исправить заявку
+    if block.type == "text":                             # модель пишет клиентке
+        print("текст:", block.text)
