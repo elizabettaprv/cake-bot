@@ -1,7 +1,6 @@
 # tool_loop.py — полный круг tool use:
 # сообщение клиента → модель просит save_lead → наш код сохраняет → модель отвечает клиенту
 import json
-import uuid
 import anthropic
 from leads import run_save_lead
 from dotenv import load_dotenv
@@ -19,11 +18,11 @@ today = datetime.now(ZoneInfo("Europe/Madrid")).strftime("%Y-%m-%d, %A")   # т�
 system = f"Ты консультант кондитерской. Сегодня: {today}. Часовой пояс: Europe/Madrid."
 
 # имитация вебхука WhatsApp: текст уходит модели, номер остаётся у кода
-message = "Здравствуйте, я Анна. Хочу шоколадный торт на день рождения в эту субботу. Да, оформите заявку."  # text.body
+message = "Здравствуйте, я Лусия. Хочу шоколадный торт на день рождения в эту субботу. Да, оформите заявку."  # text.body
 contact = "+34600000000"                                                                                     # from  # НОВОЕ
 
 
-messages = [{"role": "user", "content": message}]            # сообщение 1: Анна
+messages = [{"role": "user", "content": message}]            # сообщение 1: Лусия
 
 # --- Вызов 1: модель решает, нужен ли инструмент ---
 response = client.messages.create(
@@ -72,8 +71,8 @@ for block in response.content:
     if block.type == "text":
         print("ответ клиенту:", block.text)
 
-messages.append({"role": "assistant", "content": response.content})          # что бот ответил Анне
-messages.append({"role": "user", "content": "Ой, лучше на воскресенье"})     # что Анна написала потом
+messages.append({"role": "assistant", "content": response.content})          # что бот ответил Лусии
+messages.append({"role": "user", "content": "Ой, лучше на воскресенье"})     # что Лусия написала потом
 
 print("\n=== тетрадка ===")
 for m in messages:
