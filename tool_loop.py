@@ -84,8 +84,26 @@ response = client.messages.create(                       # третий вызо
 )
 print("вызов 3, stop_reason:", response.stop_reason)
 for block in response.content:
-    if block.type == "tool_use":                         # модель просит вызвать инструмент
+    if block.type == "tool_use":                             # модель просит инструмент
         print("модель просит:", block.input)
-        print("результат кода:", run_save_lead(block.input, contact))     # НОВАЯ: исправить заявку
-    if block.type == "text":                             # модель пишет клиентке
-        print("текст:", block.text)
+        result = run_save_lead(block.input, contact)         # исправляем заявку
+        print("результат кода:", result)
+
+        # действие 1: пишем в тетрадку просьбу модели и результат
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": [{
+            "type": "tool_result",
+            "tool_use_id": block.id,                         # на какую просьбу отвечаем
+            "content": json.dumps(result, ensure_ascii=False),
+        }]})
+
+        # действие 2: снова зовём модель
+        response = client.messages.create(
+            model=MODEL, max_tokens=500, system=system,
+            tools=[save_lead], messages=messages,
+        )
+        print("вызов 4, stop_reason:", response.stop_reason)
+
+for block in response.content:                               # печатаем ответ Лусии
+    if block.type == "text":
+        print("ответ клиенту:", block.text)
